@@ -1,0 +1,25 @@
+{
+  "name": "discord-spotify-sync-bot-email-login",
+  "version": "1.0.0",
+  "description": "Discord bot that links Spotify accounts and mirrors the currently playing Spotify track into a voice channel.",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "bot-and-login-site": "node src/bot-and-login-site.js",
+    "bot-and-callback": "node src/bot-and-callback.js",
+    "register": "node src/register-commands.js",
+    "login-site": "node src/sites/login-site.js",
+    "callback-site": "node src/sites/callback-site.js",
+    "check": "node --check index.js && node --check api/index.js && node --check src/index.js && node --check src/bot-and-login-site.js && node --check src/bot-and-callback.js && node --check src/server.js && node --check src/commands.js && node --check src/player.js && node --check src/spotify.js && node --check src/storage.js && node --check src/sites/login-site.js && node --check src/sites/callback-site.js && node --check src/sites/spotify-oauth.js"
+  },
+  "dependencies": {
+    "@discordjs/voice": "^0.18.0",
+    "discord.js": "^14.18.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "ffmpeg-static": "^5.2.0",
+    "libsodium-wrappers": "^0.7.15",
+    "prism-media": "^1.3.5"
+  }
+}
