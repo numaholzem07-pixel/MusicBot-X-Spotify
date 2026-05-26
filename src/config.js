@@ -25,6 +25,6 @@ export const config = {
   websiteLoginPassword: process.env.WEBSITE_LOGIN_PASSWORD,
   stateSecret: process.env.STATE_SECRET ?? process.env.WEBSITE_LOGIN_PASSWORD,
   port: Number(process.env.PORT ?? 3000),
-  publicBaseUrl: process.env.PUBLIC_BASE_URL ?? `http://localhost:${process.env.PORT ?? 3000}`,
+  publicBaseUrl: process.env.PUBLIC_BASE_URL,
   pollIntervalMs: Number(process.env.POLL_INTERVAL_MS ?? 5000),
 };

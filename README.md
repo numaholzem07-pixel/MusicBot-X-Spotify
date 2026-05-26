@@ -1,311 +1,235 @@
-# Discord Spotify Sync Bot
 
-Dieser Bot verlinkt deinen Spotify-Account per OAuth und spielt im Discord-Voice-Channel den Track ab, der gerade bei dir in Spotify läuft.
+# 🎵 Discord Spotify Sync Bot
 
-Wichtig: Spotify erlaubt Bots keinen direkten Zugriff auf den echten Spotify-Audio-Stream. Der Bot liest deshalb nur deinen aktuell laufenden Track aus Spotify und sucht denselben Song mit `yt-dlp` auf YouTube, um ihn in Discord abzuspielen.
+A Discord bot that connects your Spotify account via OAuth and mirrors your currently playing track into a Discord voice channel in real time.
 
-## Voraussetzungen
+---
 
-- Node.js 18 oder neuer
-- Ein Discord Bot im [Discord Developer Portal](https://discord.com/developers/applications)
-- Eine Spotify App im [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)
-- `yt-dlp` installiert und im Terminal verfügbar
+## ⚙️ How it works
 
-Auf macOS kannst du `yt-dlp` zum Beispiel mit Homebrew installieren:
+Spotify does **not allow bots to directly stream audio**.
+Instead, this bot:
+
+1. Reads your currently playing Spotify track via Spotify Web API
+2. Searches the same song on YouTube
+3. Plays the audio in a Discord voice channel using `yt-dlp` + audio streaming
+
+---
+
+## ✨ Features
+
+* 🔗 Spotify OAuth account linking
+* 🎧 Real-time “Now Playing” sync
+* 🎶 YouTube audio playback in Discord voice channels
+* 🌐 Web login system for account linking
+* 🧠 Multi-user support (per Discord ID)
+* 🔒 Secure token storage system
+* ⚡ Slash commands integration
+
+---
+
+## 📦 Requirements
+
+* Node.js **18+**
+* Discord Bot → [https://discord.com/developers/applications](https://discord.com/developers/applications)
+* Spotify App → [https://developer.spotify.com/dashboard](https://developer.spotify.com/dashboard)
+* `yt-dlp` installed and available in PATH
+
+### Install yt-dlp
+
+**macOS (Homebrew):**
 
 ```bash
 brew install yt-dlp
 ```
 
-## Setup
+**Windows (recommended):**
 
-1. Abhängigkeiten installieren:
+```bash
+winget install yt-dlp
+```
+
+---
+
+## 🚀 Setup
+
+### 1. Install dependencies
 
 ```bash
 npm install
 ```
 
-2. `.env.example` zu `.env` kopieren und ausfüllen:
+---
+
+### 2. Environment setup
+
+Copy `.env.example` → `.env`
 
 ```bash
 cp .env.example .env
 ```
 
-3. In deiner Spotify App diese Redirect URI eintragen:
+Fill in:
 
-```text
+```env
+DISCORD_TOKEN=
+DISCORD_CLIENT_ID=
+DISCORD_GUILD_ID=
+
+SPOTIFY_CLIENT_ID=
+SPOTIFY_CLIENT_SECRET=
+SPOTIFY_REDIRECT_URI=
+
+PUBLIC_BASE_URL=
+WEBSITE_LOGIN_PASSWORD=
+STATE_SECRET=
+```
+
+---
+
+### 3. Spotify Redirect URI
+
+Set in Spotify Developer Dashboard:
+
+```
 http://localhost:3000/callback
 ```
 
-Die Spotify App braucht diese Scopes:
+Scopes required:
 
-```text
+```
 user-read-currently-playing user-read-playback-state user-read-email
 ```
 
-4. Discord Slash Commands registrieren:
+---
+
+### 4. Register Discord commands
 
 ```bash
 npm run register
 ```
 
-5. Bot starten:
+---
+
+### 5. Start bot
 
 ```bash
 npm start
 ```
 
-## Wispbyte / Pterodactyl Startup
+---
 
-Trage **nicht** alle Setup-Befehle in das Startup-Feld ein. Das Startup-Feld ist nur fuer den Befehl gedacht, der den Bot startet.
+## 💬 Discord Commands
 
-Richtiges Startup Command:
+| Command                       | Description                    |
+| ----------------------------- | ------------------------------ |
+| `/spotify link email:<email>` | Link Spotify account           |
+| `/spotify join`               | Join voice channel             |
+| `/spotify sync`               | Start syncing Spotify playback |
+| `/spotify stop`               | Stop playback                  |
+| `/spotify leave`              | Leave voice channel            |
+| `/spotify status`             | Show account status            |
+| `/spotify unlink`             | Disconnect Spotify account     |
 
-```bash
-/usr/local/bin/node /home/container/index.js
+---
+
+## 🌐 Web Login System
+
+Open your:
+
+```
+PUBLIC_BASE_URL
 ```
 
-Wenn dein Panel automatisch `npm install` ausfuehrt, musst du nichts Weiteres in das Startup-Feld schreiben. Die Slash Commands werden beim Start automatisch registriert.
+Users can:
 
-Diese Befehle gehoeren nicht zusammen in eine Zeile im Startup-Feld:
+* Enter Discord User ID
+* Enter Spotify email
+* Enter login password
 
-```bash
-npm install
-cp .env.example .env
-npm run register
-npm start
-brew install yt-dlp
+Then they are redirected to Spotify OAuth login.
+
+After authentication:
+
+* Spotify returns via `SPOTIFY_REDIRECT_URI`
+* Tokens are saved securely
+* Linked to Discord user ID
+
+### Example login URL:
+
+```
+https://your-domain.com/?email=user@example.com&discordUserId=123456789
 ```
 
-## Discord Commands
+---
 
-- `/spotify link email:<deine-email>` gibt dir einen Link, um deinen Spotify Account zu verbinden.
-- `/spotify join` lässt den Bot deinem aktuellen Voice-Channel beitreten.
-- `/spotify sync` startet das Spiegeln deines aktuell laufenden Spotify-Tracks.
-- `/spotify stop` stoppt die Wiedergabe.
-- `/spotify leave` verlässt den Voice-Channel.
-- `/spotify status` zeigt den Link-Status.
-- `/spotify unlink` entfernt deine gespeicherten Spotify Tokens.
+## 🔐 Security Notes
 
-## Website Login
+* Spotify & Discord passwords are NEVER requested
+* Only OAuth tokens are stored
+* `.env` must NOT be pushed to GitHub
+* Use `STATE_SECRET` for callback validation
 
-Wenn der Bot laeuft, oeffne deine `PUBLIC_BASE_URL` im Browser. Dort gibt es eine Login-Seite, auf der ein Nutzer diese Werte eintraegt:
+---
 
-- Discord User ID
-- Spotify E-Mail
-- Website-Passwort aus `WEBSITE_LOGIN_PASSWORD`
+## ☁️ Deployment
 
-Danach wird der Nutzer zum offiziellen Spotify Login weitergeleitet. Die Website fragt niemals nach deinem Discord- oder Spotify-Passwort.
-Nach erfolgreichem Spotify Login ruft Spotify deine `SPOTIFY_REDIRECT_URI` auf. Dort speichert der Bot die Spotify Tokens und verknuepft sie mit der Discord User ID.
+### ⚠️ Important Architecture Note
 
-Beispiel:
+* Vercel → Web login only
+* VPS / Render / Pterodactyl → Bot + Voice system
 
-```text
-http://deine-domain-oder-ip:3000/
-```
+---
 
-Der direkte Login-Link mit vorausgefuellten Feldern funktioniert weiterhin:
+### 🟣 Recommended setup
 
-```text
-http://deine-domain-oder-ip:3000/?email=name@example.com&discordUserId=123456789012345678
-```
+| Service      | Role                       |
+| ------------ | -------------------------- |
+| Vercel       | Login website              |
+| Render / VPS | Discord bot + Spotify sync |
 
-Wenn der Link direkt aus Discord mit `/spotify link email:<deine-email>` erzeugt wird, wird dein Discord Account automatisch mit dieser E-Mail verknuepft.
+---
 
-Gespeichert werden:
-
-- Spotify OAuth Tokens
-- Spotify E-Mail
-- Discord User ID
-- Spotify Profil-ID und Anzeigename, falls Spotify diese liefert
-
-Das Website-Passwort wird nur geprueft und nicht gespeichert.
-
-Setze fuer den Login ausserdem einen langen geheimen Wert:
+### Vercel env
 
 ```env
-STATE_SECRET=ein_sehr_langer_zufaelliger_text
+SPOTIFY_CLIENT_ID=
+SPOTIFY_REDIRECT_URI=
+STATE_SECRET=
+WEBSITE_LOGIN_PASSWORD=
 ```
 
-Damit wird der Spotify Callback signiert, sodass der Bot sicher erkennt, fuer welche Discord User ID der offizielle Spotify Login gestartet wurde.
+---
 
-## Vercel Deployment
-
-Vercel ist fuer die Login-Website geeignet, aber nicht fuer den dauerhaft laufenden Discord Voice Bot. Der Bot braucht einen persistenten Node-Prozess, Discord Gateway-Verbindungen, Voice-Verbindungen, `yt-dlp`, `ffmpeg` und dauerhaften Speicher fuer die Spotify Tokens. Vercel Functions starten nur fuer HTTP Requests und koennen diese Bot-Aufgaben nicht zuverlaessig dauerhaft ausfuehren.
-
-Dieses Repository enthaelt deshalb eine eigene Vercel-Website unter `api/index.js`. Sie startet keinen Discord Bot und importiert keine Discord-Token-Konfiguration. Dadurch crasht die Website nicht wegen fehlender Bot-Variablen.
-
-Empfohlenes Setup:
-
-```text
-Vercel = Login-Website
-VPS / Wispbyte / Pterodactyl / anderer Node-Host = Callback-Server + Discord Bot
-```
-
-Vercel Environment Variablen:
+### Bot server env
 
 ```env
-SPOTIFY_CLIENT_ID=deine_spotify_client_id
-SPOTIFY_REDIRECT_URI=https://dein-bot-server.example.com/callback
-STATE_SECRET=derselbe_lange_geheime_text_wie_auf_dem_bot_server
-WEBSITE_LOGIN_PASSWORD=dein_website_passwort
-```
+DISCORD_TOKEN=
+DISCORD_CLIENT_ID=
+DISCORD_GUILD_ID=
 
-Bot-Server Environment Variablen:
+SPOTIFY_CLIENT_ID=
+SPOTIFY_CLIENT_SECRET=
+SPOTIFY_REDIRECT_URI=
 
-```env
-DISCORD_TOKEN=dein_discord_bot_token
-DISCORD_CLIENT_ID=deine_discord_application_id
-DISCORD_GUILD_ID=deine_discord_server_id
-SPOTIFY_CLIENT_ID=deine_spotify_client_id
-SPOTIFY_CLIENT_SECRET=dein_spotify_client_secret
-SPOTIFY_REDIRECT_URI=https://dein-bot-server.example.com/callback
-PUBLIC_BASE_URL=https://deine-vercel-domain.vercel.app
-STATE_SECRET=derselbe_lange_geheime_text_wie_auf_vercel
-PORT=3000
-DATA_DIR=data
-```
-
-Auf dem Bot-Server starte dann:
-
-```bash
-npm run bot-and-callback
-```
-
-In der Spotify Developer App muss exakt diese Redirect URI eingetragen sein:
-
-```text
-https://dein-bot-server.example.com/callback
-```
-
-Wenn du `/callback` direkt auf Vercel aufrufst, zeigt die Website absichtlich einen Hinweis. Vercel soll die Tokens nicht speichern, weil dieser Speicher nicht dauerhaft ist und dein Discord Bot sie dort nicht zuverlaessig lesen kann.
-
-## Login und Result auf zwei Webservern
-
-Du kannst die Login-Seite und die Spotify-Callback-/Result-Seite getrennt hosten.
-
-### Webserver 1: Login-Seite
-
-Startbefehl:
-
-```bash
-npm run login-site
-```
-
-Environment Variablen auf Webserver 1:
-
-```env
-SPOTIFY_CLIENT_ID=deine_spotify_client_id
-SPOTIFY_REDIRECT_URI=https://callback-server.example.com/callback
-STATE_SECRET=derselbe_lange_geheime_text_auf_beiden_servern
-WEBSITE_LOGIN_PASSWORD=dein_website_passwort
+PUBLIC_BASE_URL=
+STATE_SECRET=
 PORT=3000
 ```
 
-Dieser Server zeigt nur das Formular und leitet danach auf die offizielle Spotify Login Website weiter.
+---
 
-### Webserver 2: Callback und Result
+## 🧠 Notes
 
-Startbefehl:
+* Spotify must be actively playing music
+* If a song fails, YouTube search fallback is used
+* `yt-dlp` must be up to date
+* Use public URLs in production (not localhost)
 
-```bash
-npm run callback-site
-```
+---
 
-Environment Variablen auf Webserver 2:
+## ⚠️ Disclaimer
 
-```env
-SPOTIFY_CLIENT_ID=deine_spotify_client_id
-SPOTIFY_CLIENT_SECRET=dein_spotify_client_secret
-SPOTIFY_REDIRECT_URI=https://callback-server.example.com/callback
-STATE_SECRET=derselbe_lange_geheime_text_auf_beiden_servern
-PORT=3000
-DATA_DIR=data
-```
+This project is for educational purposes.
+It does not stream Spotify audio directly but uses public audio sources (YouTube) as fallback playback.
 
-Dieser Server nimmt den Spotify Callback an, speichert die Spotify Tokens und zeigt die Erfolgs- oder Fehlerseite.
-
-In der Spotify Developer App muss exakt diese Redirect URI eingetragen sein:
-
-```text
-https://callback-server.example.com/callback
-```
-
-Wichtig: Der Discord Bot muss die gespeicherten Dateien aus `DATA_DIR` lesen koennen. Wenn der Callback-Server nicht derselbe Server wie der Bot ist, brauchst du gemeinsamen Speicher oder eine Datenbank. Fuer einfache Setups ist am besten:
-
-```text
-Webserver 1 = Login-Seite
-Webserver 2 = Callback-Seite und Discord Bot
-```
-
-Wenn dein Hoster nur einen Node-Prozess pro Server starten kann, nutze auf Webserver 2 das kombinierte Skript:
-
-```bash
-npm run bot-and-callback
-```
-
-Direkter Wispbyte Startup Command:
-
-```bash
-/usr/local/bin/node /home/container/src/bot-and-callback.js;
-```
-
-Environment Variablen fuer Webserver 2 mit Bot und Callback:
-
-```env
-DISCORD_TOKEN=dein_discord_bot_token
-DISCORD_CLIENT_ID=deine_discord_application_id
-DISCORD_GUILD_ID=deine_discord_server_id
-SPOTIFY_CLIENT_ID=deine_spotify_client_id
-SPOTIFY_CLIENT_SECRET=dein_spotify_client_secret
-SPOTIFY_REDIRECT_URI=https://callback-server.example.com/callback
-STATE_SECRET=derselbe_lange_geheime_text_auf_beiden_servern
-PORT=3000
-DATA_DIR=data
-```
-
-## Hinweise
-
-## Bot und Login-Seite auf einem Server
-
-Wenn Login-Seite, Spotify Callback und Discord Bot auf demselben Server laufen sollen, nutze dieses kombinierte Skript:
-
-```bash
-npm run bot-and-login-site
-```
-
-Direkter Wispbyte Startup Command:
-
-```bash
-/usr/local/bin/node /home/container/src/bot-and-login-site.js;
-```
-
-Environment Variablen dafuer:
-
-```env
-DISCORD_TOKEN=dein_discord_bot_token
-DISCORD_CLIENT_ID=deine_discord_application_id
-DISCORD_GUILD_ID=deine_discord_server_id
-SPOTIFY_CLIENT_ID=deine_spotify_client_id
-SPOTIFY_CLIENT_SECRET=dein_spotify_client_secret
-SPOTIFY_REDIRECT_URI=https://deine-server-domain.example.com/callback
-PUBLIC_BASE_URL=https://deine-server-domain.example.com
-STATE_SECRET=ein_langer_geheimer_text
-WEBSITE_LOGIN_PASSWORD=dein_website_passwort
-PORT=3000
-DATA_DIR=data
-```
-
-In der Spotify Developer App muss dieselbe Redirect URI stehen:
-
-```text
-https://deine-server-domain.example.com/callback
-```
-
-- Spotify muss bei dir aktiv ein Lied abspielen, sonst hat die API keinen Track zum Spiegeln.
-- Wenn ein Song nicht gefunden wird, probiere einen eindeutigeren Track oder prüfe, ob `yt-dlp` aktuell ist.
-- Für einen Bot auf einem Server brauchst du statt `localhost` eine öffentliche URL, z. B. über einen VPS oder Tunnel, und musst `PUBLIC_BASE_URL` sowie `SPOTIFY_REDIRECT_URI` entsprechend setzen.
-#   M u s i c B o t - X - S p o t i f y  
- #   M u s i c B o t - X - S p o t i f y  
- #   M u s i c B o t - X - S p o t i f y  
- 
